@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مكتبة الرواق | حيث تبدأ كل قصة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12182B;
+    --ink-2:#1B2340;
+    --ink-3:#232C4E;
+    --parchment:#F3EEE1;
+    --parchment-dark:#E4DCC8;
+    --amber:#E3A857;
+    --amber-dim:#c98f43;
+    --teal:#537E70;
+    --text-warm:#241F16;
+    --shadow:0 20px 50px -20px rgba(0,0,0,.45);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Cairo',sans-serif;
+    background:var(--parchment);
+    color:var(--text-warm);
+    overflow-x:hidden;
+    line-height:1.7;
+  }
+  h1,h2,h3,.display{
+    font-family:'Amiri',serif;
+  }
+  a{text-decoration:none;color:inherit;}
+  ul{list-style:none;}
+  img{max-width:100%;display:block;}
+  button{font-family:inherit;cursor:pointer;border:none;}
+  .container{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+  section{position:relative;}
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    font-size:14px;
+    letter-spacing:.5px;
+    color:var(--amber);
+    font-weight:700;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:28px;height:2px;
+    background:var(--amber);
+    display:inline-block;
+  }
+  .section-head{max-width:680px;margin-bottom:56px;}
+  .section-head.center{margin-inline:auto;text-align:center;}
+  .section-head h2{font-size:clamp(28px,4vw,42px);font-weight:700;margin-bottom:16px;line-height:1.35;}
+  .section-head p{font-size:17px;opacity:.85;}
+  .on-ink .section-head p{color:var(--parchment-dark);}
+
+  /* ---------- reveal ---------- */
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease, transform .8s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  /* ---------- bookmark scroll ribbon ---------- */
+  .ribbon-track{
+    position:fixed;
+    top:0; right:14px;
+    width:6px; height:100vh;
+    z-index:60;
+    display:none;
+  }
+  .ribbon-track .base{position:absolute;inset:0;background:rgba(18,24,43,.12);border-radius:6px;}
+  .ribbon-track .fill{
+    position:absolute; top:0; right:0; width:100%;
+    background:linear-gradient(180deg,var(--amber),var(--teal));
+    border-radius:6px;
+    height:0%;
+    box-shadow:0 0 14px rgba(227,168,87,.6);
+  }
+  .ribbon-track .tab{
+    position:absolute; right:-7px; width:20px; height:20px;
+    background:var(--amber); border-radius:3px;
+    top:0; transform:translateY(-2px);
+    box-shadow:0 4px 10px rgba(0,0,0,.3);
+  }
+  @media(min-width:900px){.ribbon-track{display:block;}}
+
+  /* ---------- nav ---------- */
+  header{
+    position:fixed; top:0; inset-inline:0; z-index:50;
+    background:rgba(18,24,43,.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(227,168,87,.15);
+    transition:padding .3s ease;
+  }
+  .nav-wrap{
+    max-width:1180px;margin:0 auto;padding:18px 32px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .logo{display:flex;align-items:center;gap:12px;color:var(--parchment);}
+  .logo-mark{
+    width:40px;height:40px;flex:none;
+  }
+  .logo span{font-family:'Amiri',serif;font-size:22px;font-weight:700;}
+  nav ul{display:flex;gap:34px;}
+  nav a{
+    color:var(--parchment-dark);font-size:15px;font-weight:600;
+    position:relative;padding:4px 0;
+    transition:color .25s;
+  }
+  nav a:hover{color:var(--amber);}
+  nav a::after{
+    content:"";position:absolute;bottom:-4px;right:0;width:0;height:2px;background:var(--amber);
+    transition:width .3s;
+  }
+  nav a:hover::after{width:100%;}
+  .nav-actions{display:flex;align-items:center;gap:16px;}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:12px 26px;border-radius:999px;font-weight:700;font-size:15px;
+    transition:transform .25s, box-shadow .25s, background .25s;
+  }
+  .btn-amber{background:var(--amber);color:var(--ink);}
+  .btn-amber:hover{transform:translateY(-2px);box-shadow:0 10px 24px -8px rgba(227,168,87,.6);}
+  .btn-ghost{border:1.5px solid rgba(243,238,225,.35);color:var(--parchment);}
+  .btn-ghost:hover{border-color:var(--amber);color:var(--amber);}
+  .burger{
+    display:none;flex-direction:column;gap:5px;background:none;width:28px;
+  }
+  .burger span{height:2px;width:100%;background:var(--parchment);border-radius:2px;}
+  .mobile-menu{
+    position:fixed;inset:0;background:var(--ink);z-index:70;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
+    transform:translateY(-100%);transition:transform .4s ease;
+  }
+  .mobile-menu.open{transform:translateY(0);}
+  .mobile-menu a{font-size:22px;color:var(--parchment);font-family:'Amiri',serif;}
+  .mobile-close{position:absolute;top:24px;left:28px;color:var(--parchment);font-size:28px;background:none;}
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse 60% 55% at 78% 18%, rgba(227,168,87,.25), transparent 60%),
+      radial-gradient(ellipse 40% 40% at 15% 85%, rgba(83,126,112,.18), transparent 60%),
+      var(--ink);
+    color:var(--parchment);
+    display:flex;align-items:center;
+    padding:150px 0 90px;
+    overflow:hidden;
+  }
+  .hero .container{
+    display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center;
+  }
+  .hero h1{
+    font-size:clamp(38px,5.6vw,64px);
+    line-height:1.25;font-weight:700;
+    margin-bottom:22px;
+  }
+  .hero h1 em{font-style:normal;color:var(--amber);}
+  .hero p.lead{font-size:18px;color:var(--parchment-dark);max-width:520px;margin-bottom:36px;}
+  .hero-ctas{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:46px;}
+  .hero-stats{display:flex;gap:38px;flex-wrap:wrap;}
+  .hero-stats div b{display:block;font-family:'Amiri',serif;font-size:30px;color:var(--amber);}
+  .hero-stats div span{font-size:13px;color:var(--parchment-dark);}
+
+  .hero-art{position:relative;height:460px;}
+  .lamp{position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:70%;opacity:.9;}
+  .stack{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:88%;filter:drop-shadow(0 30px 40px rgba(0,0,0,.5));}
+
+  /* ---------- about ---------- */
+  .about{background:var(--parchment);padding:120px 0;}
+  .about-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:70px;align-items:center;}
+  .about-visual{
+    position:relative;border-radius:18px;overflow:hidden;
+    background:var(--ink);
+    aspect-ratio:4/5;
+    box-shadow:var(--shadow);
+  }
+  .about-visual svg{width:100%;height:100%;}
+  .about-copy .eyebrow{color:var(--teal);}
+  .about-copy .eyebrow::before{background:var(--teal);}
+  .about-copy h2{font-size:clamp(28px,4vw,40px);margin-bottom:22px;line-height:1.4;}
+  .about-copy p{font-size:16.5px;opacity:.85;margin-bottom:18px;max-width:560px;}
+  .about-pillars{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:32px;}
+  .pillar{
+    padding:18px 20px;border-radius:14px;background:#fff;border:1px solid var(--parchment-dark);
+  }
+  .pillar b{display:block;font-family:'Amiri',serif;font-size:20px;margin-bottom:4px;color:var(--teal);}
+  .pillar span{font-size:14px;opacity:.75;}
+
+  /* ---------- shelf / categories ---------- */
+  .shelf-section{background:var(--ink);color:var(--parchment);padding:130px 0 110px;}
+  .shelf-section .eyebrow{color:var(--amber);}
+  .shelf{
+    display:flex;gap:18px;overflow-x:auto;padding:40px 4px 30px;
+    scrollbar-width:thin;
+  }
+  .book{
+    flex:none;width:140px;height:340px;border-radius:8px 8px 4px 4px;
+    position:relative;display:flex;flex-direction:column;justify-content:flex-end;
+    padding:22px 14px;color:var(--ink);
+    box-shadow:0 20px 30px -15px rgba(0,0,0,.6);
+    transition:transform .35s ease, box-shadow .35s ease;
+    cursor:default;
+  }
+  .book:hover{transform:translateY(-22px) rotate(-1deg);box-shadow:0 30px 45px -18px rgba(0,0,0,.7);}
+  .book::before{
+    content:"";position:absolute;top:0;right:0;bottom:0;width:10px;
+    background:rgba(0,0,0,.18);
+  }
+  .book .tag{font-size:13px;font-weight:700;opacity:.6;margin-bottom:6px;}
+  .book h4{font-family:'Amiri',serif;font-size:19px;line-height:1.35;font-weight:700;}
+  .book .count{position:absolute;top:18px;left:14px;font-size:12px;font-weight:700;opacity:.55;}
+
+  .shelf-base{
+    height:22px;background:linear-gradient(180deg,#3a2c1c,#241a10);
+    border-radius:0 0 10px 10px;box-shadow:0 12px 24px rgba(0,0,0,.5);
+  }
+
+  /* ---------- services ---------- */
+  .services{background:var(--parchment);padding:120px 0;}
+  .service-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+  .service-card{
+    background:#fff;border:1px solid var(--parchment-dark);border-radius:18px;
+    padding:34px 26px;transition:transform .3s ease, box-shadow .3s ease, border-color .3s;
+  }
+  .service-card:hover{transform:translateY(-8px);box-shadow:var(--shadow);border-color:var(--amber);}
+  .service-icon{
+    width:52px;height:52px;border-radius:14px;background:rgba(227,168,87,.15);
+    display:flex;align-items:center;justify-content:center;margin-bottom:22px;
+  }
+  .service-card h3{font-family:'Amiri',serif;font-size:21px;margin-bottom:10px;}
+  .service-card p{font-size:14.5px;opacity:.78;}
+
+  /* ---------- features ---------- */
+  .features{background:var(--ink-2);color:var(--parchment);padding:120px 0;position:relative;}
+  .features::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(ellipse 50% 60% at 90% 10%, rgba(227,168,87,.12), transparent 60%);
+    pointer-events:none;
+  }
+  .feature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;background:rgba(243,238,225,.12);border-radius:20px;overflow:hidden;position:relative;z-index:1;}
+  .feature-item{background:var(--ink-2);padding:38px 34px;display:flex;gap:20px;}
+  .feature-num{
+    font-family:'Amiri',serif;font-size:34px;color:var(--amber);opacity:.7;flex:none;
+    width:50px;
+  }
+  .feature-item h3{font-size:19px;margin-bottom:8px;font-family:'Cairo',sans-serif;font-weight:700;}
+  .feature-item p{font-size:14.5px;color:var(--parchment-dark);opacity:.85;}
+
+  /* ---------- testimonials ---------- */
+  .testimonials{background:var(--parchment);padding:120px 0;}
+  .t-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .t-card{
+    background:#fff;border:1px solid var(--parchment-dark);border-radius:18px;padding:32px 28px;
+    display:flex;flex-direction:column;gap:18px;
+  }
+  .t-quote-mark{font-family:'Amiri',serif;font-size:44px;color:var(--amber);line-height:.6;}
+  .t-card p.quote{font-size:15.5px;opacity:.85;}
+  .t-person{display:flex;align-items:center;gap:12px;margin-top:auto;}
+  .t-avatar{
+    width:42px;height:42px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Amiri',serif;font-weight:700;color:#fff;font-size:16px;
+  }
+  .t-person b{display:block;font-size:14.5px;}
+  .t-person span{font-size:12.5px;opacity:.6;}
+  .stars{color:var(--amber);font-size:14px;letter-spacing:2px;}
+
+  /* ---------- contact ---------- */
+  .contact{background:var(--ink);color:var(--parchment);padding:130px 0;}
+  .contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;}
+  .contact-info h2{font-size:clamp(26px,3.6vw,36px);margin-bottom:20px;line-height:1.4;}
+  .contact-info p{color:var(--parchment-dark);opacity:.85;margin-bottom:36px;max-width:420px;}
+  .info-row{display:flex;gap:16px;align-items:flex-start;margin-bottom:24px;}
+  .info-row .ic{
+    width:44px;height:44px;border-radius:12px;background:rgba(227,168,87,.15);flex:none;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .info-row b{display:block;font-size:15px;margin-bottom:2px;}
+  .info-row span{font-size:14px;color:var(--parchment-dark);opacity:.8;}
+
+  .form-card{
+    background:var(--ink-2);border:1px solid rgba(243,238,225,.1);border-radius:20px;
+    padding:38px;
+  }
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+  .field{display:flex;flex-direction:column;gap:8px;}
+  .field.full{grid-column:1/-1;}
+  .field label{font-size:13.5px;color:var(--parchment-dark);font-weight:600;}
+  .field input, .field select, .field textarea{
+    background:rgba(243,238,225,.06);
+    border:1px solid rgba(243,238,225,.16);
+    border-radius:10px;padding:13px 15px;color:var(--parchment);
+    font-family:inherit;font-size:14.5px;outline:none;
+    transition:border-color .25s, background .25s;
+  }
+  .field input::placeholder, .field textarea::placeholder{color:rgba(243,238,225,.35);}
+  .field input:focus, .field select:focus, .field textarea:focus{
+    border-color:var(--amber);background:rgba(243,238,225,.1);
+  }
+  .field textarea{resize:vertical;min-height:110px;}
+  .form-submit{width:100%;justify-content:center;margin-top:6px;font-size:16px;padding:15px;}
+  .form-note{font-size:12.5px;color:var(--parchment-dark);opacity:.65;margin-top:14px;text-align:center;}
+  .success-msg{
+    display:none;align-items:center;gap:10px;background:rgba(83,126,112,.18);
+    border:1px solid var(--teal);color:#bfe0d4;padding:14px 16px;border-radius:12px;font-size:14px;margin-top:16px;
+  }
+  .success-msg.show{display:flex;}
+
+  /* ---------- footer ---------- */
+  footer{background:#0C1020;color:var(--parchment-dark);padding:70px 0 30px;}
+  .footer-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.2fr;gap:40px;margin-bottom:50px;}
+  .footer-logo{display:flex;align-items:center;gap:10px;color:var(--parchment);margin-bottom:16px;}
+  .footer-logo span{font-family:'Amiri',serif;font-size:20px;font-weight:700;}
+  .footer-col p{font-size:14px;line-height:1.8;opacity:.75;max-width:280px;}
+  .footer-col h4{color:var(--parchment);font-size:15px;margin-bottom:18px;font-weight:700;}
+  .footer-col ul li{margin-bottom:12px;font-size:14px;}
+  .footer-col ul a{opacity:.75;transition:opacity .25s, color .25s;}
+  .footer-col ul a:hover{opacity:1;color:var(--amber);}
+  .social-row{display:flex;gap:10px;margin-top:18px;}
+  .social-row a{
+    width:38px;height:38px;border-radius:50%;border:1px solid rgba(243,238,225,.2);
+    display:flex;align-items:center;justify-content:center;transition:all .25s;
+  }
+  .social-row a:hover{background:var(--amber);border-color:var(--amber);color:var(--ink);}
+  .newsletter{display:flex;gap:8px;margin-top:6px;}
+  .newsletter input{
+    flex:1;background:rgba(243,238,225,.06);border:1px solid rgba(243,238,225,.16);
+    border-radius:10px;padding:11px 14px;color:var(--parchment);font-family:inherit;font-size:13.5px;outline:none;
+  }
+  .newsletter button{
+    background:var(--amber);color:var(--ink);border-radius:10px;padding:0 18px;font-weight:700;font-size:13.5px;
+  }
+  .footer-bottom{
+    border-top:1px solid rgba(243,238,225,.1);padding-top:26px;
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:13px;opacity:.6;
+  }
+
+  /* ---------- responsive ---------- */
+  @media(max-width:980px){
+    nav, .nav-actions .btn-ghost{display:none;}
+    .burger{display:flex;}
+    .hero .container{grid-template-columns:1fr;}
+    .hero-art{height:320px;order:-1;}
+    .about-grid{grid-template-columns:1fr;}
+    .about-visual{order:-1;aspect-ratio:16/10;}
+    .service-grid{grid-template-columns:repeat(2,1fr);}
+    .feature-grid{grid-template-columns:1fr;}
+    .t-grid{grid-template-columns:1fr;}
+    .contact-grid{grid-template-columns:1fr;}
+    .footer-grid{grid-template-columns:1fr 1fr;}
+  }
+  @media(max-width:560px){
+    .container{padding:0 20px;}
+    .hero{padding:130px 0 70px;}
+    .service-grid{grid-template-columns:1fr;}
+    .form-row{grid-template-columns:1fr;}
+    .footer-grid{grid-template-columns:1fr;}
+    .hero-stats{gap:26px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="ribbon-track"><div class="base"></div><div class="fill" id="ribbonFill"></div><div class="tab" id="ribbonTab" style="top:0"></div></div>
+
+<header id="siteHeader">
+  <div class="nav-wrap">
+    <a href="#top" class="logo">
+      <svg class="logo-mark" viewBox="0 0 48 48" fill="none">
+        <path d="M6 10c6-4 12-4 18 0v28c-6-4-12-4-18 0V10Z" fill="#E3A857"/>
+        <path d="M42 10c-6-4-12-4-18 0v28c6-4 12-4 18 0V10Z" fill="#537E70"/>
+      </svg>
+      <span>مكتبة الرواق</span>
+    </a>
+    <nav>
+      <ul>
+        <li><a href="#top">الرئيسية</a></li>
+        <li><a href="#about">من نحن</a></li>
+        <li><a href="#shelf">الأقسام</a></li>
+        <li><a href="#services">خدماتنا</a></li>
+        <li><a href="#features">مميزاتنا</a></li>
+        <li><a href="#testimonials">آراء القراء</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <a href="#contact" class="btn btn-ghost">تواصل معنا</a>
+      <a href="#shelf" class="btn btn-amber">تصفح الكتب</a>
+      <button class="burger" id="burgerBtn" aria-label="فتح القائمة"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" id="mobileClose" aria-label="إغلاق القائمة">×</button>
+  <a href="#top">الرئيسية</a>
+  <a href="#about">من نحن</a>
+  <a href="#shelf">الأقسام</a>
+  <a href="#services">خدماتنا</a>
+  <a href="#features">مميزاتنا</a>
+  <a href="#testimonials">آراء القراء</a>
+  <a href="#contact">تواصل معنا</a>
+</div>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="container">
+    <div class="hero-copy reveal in">
+      <div class="eyebrow">مكتبة الرواق · منذ ١٩٩٨</div>
+      <h1>من هنا تبدأ <em>كل قصة</em>، وعلى رفوفنا تجد بدايتها</h1>
+      <p class="lead">مساحة قراءة وبيع واستعارة تجمع بين عبق الكتب الورقية وسهولة الطلب اليوم. آلاف العناوين، فريق يعرف كل رف عن ظهر قلب، وتوصيل يصل أينما كنت.</p>
+      <div class="hero-ctas">
+        <a href="#shelf" class="btn btn-amber">تصفح الأقسام</a>
+        <a href="#contact" class="btn btn-ghost">احجز استشارة قراءة</a>
+      </div>
+      <div class="hero-stats">
+        <div><b>+15,000</b><span>عنوان متوفر</span></div>
+        <div><b>27</b><span>عامًا من الخبرة</span></div>
+        <div><b>+40,000</b><span>قارئ وعضو مكتبة</span></div>
+      </div>
+    </div>
+    <div class="hero-art reveal in">
+      <svg class="lamp" viewBox="0 0 300 160" fill="none">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="0%" r="80%">
+            <stop offset="0%" stop-color="#E3A857" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#E3A857" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="150" cy="20" rx="140" ry="90" fill="url(#glow)"/>
+        <line x1="150" y1="0" x2="150" y2="30" stroke="#E3A857" stroke-width="2"/>
+        <path d="M110 30 L190 30 L175 55 L125 55 Z" fill="#E3A857"/>
+      </svg>
+      <svg class="stack" viewBox="0 0 320 260" fill="none">
+        <rect x="30" y="190" width="260" height="22" rx="4" fill="#3a2c1c"/>
+        <rect x="55" y="150" width="210" height="34" rx="3" fill="#E3A857"/>
+        <rect x="75" y="110" width="170" height="34" rx="3" fill="#537E70"/>
+        <rect x="60" y="70" width="200" height="34" rx="3" fill="#C97B5A"/>
+        <rect x="90" y="30" width="140" height="34" rx="3" fill="#F3EEE1"/>
+        <path d="M90 30 h140 v34 h-140 z" fill="none" stroke="#12182B" stroke-opacity=".15"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="about" id="about">
+  <div class="container about-grid">
+    <div class="about-visual reveal">
+      <svg viewBox="0 0 400 500" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+        <rect width="400" height="500" fill="#12182B"/>
+        <g opacity="0.9">
+          <path d="M60 420 Q200 380 340 420 L340 460 Q200 430 60 460 Z" fill="#E3A857"/>
+          <path d="M200 380 L200 120" stroke="#F3EEE1" stroke-width="3" opacity=".5"/>
+          <path d="M60 420 Q130 400 200 405 L200 130 Q130 125 60 145 Z" fill="#F3EEE1" opacity=".92"/>
+          <path d="M340 420 Q270 400 200 405 L200 130 Q270 125 340 145 Z" fill="#EDE4CE" opacity=".92"/>
+          <g stroke="#12182B" stroke-opacity=".18">
+            <path d="M75 165 L185 148"/><path d="M75 185 L185 168"/><path d="M75 205 L185 188"/>
+            <path d="M75 225 L185 208"/><path d="M75 245 L185 228"/><path d="M75 265 L185 248"/>
+            <path d="M325 165 L215 148"/><path d="M325 185 L215 168"/><path d="M325 205 L215 188"/>
+            <path d="M325 225 L215 208"/><path d="M325 245 L215 228"/><path d="M325 265 L215 248"/>
+          </g>
+        </g>
+        <ellipse cx="200" cy="90" rx="110" ry="60" fill="#E3A857" opacity=".18"/>
+      </svg>
+    </div>
+    <div class="about-copy reveal">
+      <div class="eyebrow">من نحن</div>
+      <h2>رسالتنا: أن يجد كل قارئ كتابه الصحيح في الوقت الصحيح</h2>
+      <p>بدأت مكتبة الرواق كرف صغير في حي شعبي، قبل أن تتحول إلى وجهة يقصدها القراء من كل المحافظات. لا نبيع الكتب فحسب، بل نساعدك على اختيار ما يناسب مزاجك القرائي، من الروايات إلى كتب الفكر والعلوم.</p>
+      <p>فريقنا مكوّن من قراء قبل أن يكونوا موظفين، وهذا الفارق تشعر به من أول سؤال توجهه لنا داخل المكتبة أو عبر الموقع.</p>
+      <div class="about-pillars">
+        <div class="pillar"><b>1998</b><span>عام التأسيس في قلب المدينة</span></div>
+        <div class="pillar"><b>6 فروع</b><span>منتشرة داخل الجمهورية</span></div>
+        <div class="pillar"><b>+120</b><span>ناشرًا عربيًا وعالميًا نتعامل معهم</span></div>
+        <div class="pillar"><b>نادٍ شهري</b><span>لمناقشة كتاب مختار مع الكاتب أحيانًا</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SHELF / CATEGORIES ============ -->
+<section class="shelf-section" id="shelf">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow">أبرز الأقسام</div>
+      <h2>رفّ مفتوح لكل الأذواق</h2>
+      <p style="color:var(--parchment-dark);opacity:.85;">مرّر بجانب الرفّ لتستكشف الأقسام، وابدأ من حيث يميل شغفك.</p>
+    </div>
+    <div class="shelf reveal">
+      <div class="book" style="background:#E3A857;"><span class="count">1</span><span class="tag">أدب عربي</span><h4>روايات وقصص من الوطن العربي</h4></div>
+      <div class="book" style="background:#C97B5A;"><span class="count">2</span><span class="tag">روايات عالمية</span><h4>ترجمات مختارة بعناية</h4></div>
+      <div class="book" style="background:#537E70;"><span class="count">3</span><span class="tag">تاريخ وفكر</span><h4>قراءات في الحضارة والفلسفة</h4></div>
+      <div class="book" style="background:#F3EEE1;"><span class="count">4</span><span class="tag">تنمية ذاتية</span><h4>أدوات عملية لحياة أفضل</h4></div>
+      <div class="book" style="background:#8AA6A0;"><span class="count">5</span><span class="tag">علوم ومعرفة</span><h4>كتب مبسطة في العلوم الحديثة</h4></div>
+      <div class="book" style="background:#D9C08A;"><span class="count">6</span><span class="tag">كتب الأطفال</span><h4>حكايات مصورة لكل الأعمار</h4></div>
+      <div class="book" style="background:#B98C6B;"><span class="count">7</span><span class="tag">دواوين شعر</span><h4>كلاسيكيات وأصوات معاصرة</h4></div>
+    </div>
+    <div class="shelf-base"></div>
+  </div>
+</section>
+
+<!-- ============ SERVICES ============ -->
+<section class="services" id="services">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow" style="color:var(--teal)">خدماتنا</div>
+      <h2 style="color:var(--text-warm)">أكثر من مجرد بيع كتب</h2>
+      <p>صممنا خدماتنا لتناسب كل أنماط القراءة، من الاقتناء الدائم إلى التجربة قبل الشراء.</p>
+    </div>
+    <div class="service-grid reveal">
+      <div class="service-card">
+        <div class="service-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M4 5a2 2 0 012-2h8l6 6v10a2 2 0 01-2 2H6a2 2 0 01-2-2V5z" stroke="#537E70" stroke-width="1.6"/><path d="M14 3v6h6" stroke="#537E70" stroke-width="1.6"/></svg></div>
+        <h3>بيع الكتب</h3>
+        <p>تشكيلة تضم إصدارات حديثة ونادرة، مع إمكانية طلب أي عنوان غير متوفر خلال أيام.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 6c-2-2-6-2-8 0v13c2-2 6-2 8 0m0-13c2-2 6-2 8 0v13c-2-2-6-2-8 0m0-13v13" stroke="#537E70" stroke-width="1.6"/></svg></div>
+        <h3>الاستعارة</h3>
+        <p>اشتراك شهري يتيح استعارة حتى 4 كتب في الوقت نفسه، مع تجديد سهل من الموقع.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M3 7h11v10H3z" stroke="#537E70" stroke-width="1.6"/><path d="M14 10h4l3 3v4h-7z" stroke="#537E70" stroke-width="1.6"/><circle cx="7" cy="19" r="1.6" stroke="#537E70" stroke-width="1.4"/><circle cx="17" cy="19" r="1.6" stroke="#537E70" stroke-width="1.4"/></svg></div>
+        <h3>التوصيل</h3>
+        <p>توصيل لجميع المحافظات خلال 24 إلى 72 ساعة، مع إمكانية الدفع عند الاستلام.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M4 19V6a2 2 0 012-2h9l5 5v10a2 2 0 01-2 2H6a2 2 0 01-2-2z" stroke="#537E70" stroke-width="1.6"/><path d="M8 12h8M8 16h5" stroke="#537E70" stroke-width="1.6"/></svg></div>
+        <h3>فعاليات وأمسيات</h3>
+        <p>لقاءات شهرية مع كُتّاب، وجلسات نقاش لكتاب الشهر داخل فروعنا.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow">لماذا الرواق</div>
+      <h2>تجربة قراءة مصممة حولك</h2>
+    </div>
+    <div class="feature-grid reveal">
+      <div class="feature-item">
+        <div class="feature-num">أ</div>
+        <div><h3>تشكيلة تتجدد أسبوعيًا</h3><p>نضيف عناوين جديدة كل أسبوع بناءً على اقتراحات القراء أنفسهم.</p></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">ب</div>
+        <div><h3>توصية شخصية</h3><p>فريق أمناء المكتبة يساعدك في اختيار كتابك القادم حسب ذوقك.</p></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">ج</div>
+        <div><h3>أسعار واضحة بلا مفاجآت</h3><p>أسعار تنافسية وخصومات دورية لأعضاء نادي القراءة.</p></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">د</div>
+        <div><h3>دعم بعد الشراء</h3><p>استبدال أو استرجاع خلال أسبوع في حال وصول الكتاب تالفًا.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section class="testimonials" id="testimonials">
+  <div class="container">
+    <div class="section-head center reveal" style="margin-inline:auto;">
+      <div class="eyebrow" style="justify-content:center;color:var(--teal)">آراء قرائنا</div>
+      <h2 style="color:var(--text-warm)">كلام القراء أصدق دليل</h2>
+    </div>
+    <div class="t-grid reveal">
+      <div class="t-card">
+        <div class="t-quote-mark">"</div>
+        <div class="stars">★★★★★</div>
+        <p class="quote">أطلب من الرواق منذ 3 سنوات، والفريق دايمًا يقترح عليّ كتب فعلًا بحبها. التوصيل وصلني في يومين لأسوان.</p>
+        <div class="t-person">
+          <div class="t-avatar" style="background:#537E70">م</div>
+          <div><b>مريم عبد الله</b><span>قارئة وعضوة نادي الرواق</span></div>
+        </div>
+      </div>
+      <div class="t-card">
+        <div class="t-quote-mark">"</div>
+        <div class="stars">★★★★★</div>
+        <p class="quote">خدمة الاستعارة وفرت عليّ مصاريف كبيرة، وبتخليني أجرب كتب كنت متردد أشتريها.</p>
+        <div class="t-person">
+          <div class="t-avatar" style="background:#C97B5A">ي</div>
+          <div><b>يوسف الشريف</b><span>مشترك شهري</span></div>
+        </div>
+      </div>
+      <div class="t-card">
+        <div class="t-quote-mark">"</div>
+        <div class="stars">★★★★★</div>
+        <p class="quote">حضرت أمسية النقاش الشهرية مرتين، وكانت من أجمل تجاربي مع كتاب ناقشناه مع كاتبه مباشرة.</p>
+        <div class="t-person">
+          <div class="t-avatar" style="background:#E3A857">ر</div>
+          <div><b>رنا محمود</b><span>عضوة نادي القراءة</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="contact" id="contact">
+  <div class="container contact-grid">
+    <div class="contact-info reveal">
+      <div class="eyebrow">تواصل معنا</div>
+      <h2>عندك سؤال عن كتاب أو طلب خاص؟</h2>
+      <p>راسلنا وهنرد عليك خلال يوم عمل واحد، أو زُر أقرب فرع لك.</p>
+      <div class="info-row">
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 8l9 6 9-6" stroke="#E3A857" stroke-width="1.6"/><rect x="3" y="5" width="18" height="14" rx="2" stroke="#E3A857" stroke-width="1.6"/></svg></div>
+        <div><b>info@alriwaq-library.com</b><span>للاستفسارات العامة والطلبات</span></div>
+      </div>
+      <div class="info-row">
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 5c0 9 6 15 15 15l1-4-5-2-2 2c-2-1-4-3-5-5l2-2-2-5H4z" stroke="#E3A857" stroke-width="1.6"/></svg></div>
+        <div><b>19555</b><span>خط الخدمة، يوميًا من 10 صباحًا حتى 10 مساءً</span></div>
+      </div>
+      <div class="info-row">
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.2 7-11.5A7 7 0 105 9.5C5 14.8 12 21 12 21z" stroke="#E3A857" stroke-width="1.6"/><circle cx="12" cy="9.5" r="2.4" stroke="#E3A857" stroke-width="1.6"/></svg></div>
+        <div><b>الفرع الرئيسي</b><span>شارع الجمهورية، وسط البلد</span></div>
+      </div>
+    </div>
+
+    <form class="form-card reveal" id="contactForm">
+      <div class="form-row">
+        <div class="field"><label>الاسم الكامل</label><input type="text" placeholder="اسمك" required></div>
+        <div class="field"><label>رقم الهاتف</label><input type="tel" placeholder="01xxxxxxxxx" required></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>البريد الإلكتروني</label><input type="email" placeholder="example@mail.com"></div>
+        <div class="field">
+          <label>موضوع الرسالة</label>
+          <select required>
+            <option value="">اختر موضوعًا</option>
+            <option>استفسار عن كتاب</option>
+            <option>طلب استعارة</option>
+            <option>مشكلة في طلب</option>
+            <option>اقتراح أو شكوى</option>
+          </select>
+        </div>
+      </div>
+      <div class="field full" style="margin-bottom:16px;">
+        <label>رسالتك</label>
+        <textarea placeholder="اكتب تفاصيل طلبك أو استفسارك هنا..." required></textarea>
+      </div>
+      <button type="submit" class="btn btn-amber form-submit">إرسال الرسالة</button>
+      <div class="success-msg" id="successMsg">✓ تم استلام رسالتك، هنتواصل معاك قريبًا.</div>
+      <p class="form-note">بياناتك تُستخدم فقط للرد على استفسارك ولا تُشارك مع أي جهة خارجية.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-logo">
+          <svg width="34" height="34" viewBox="0 0 48 48" fill="none">
+            <path d="M6 10c6-4 12-4 18 0v28c-6-4-12-4-18 0V10Z" fill="#E3A857"/>
+            <path d="M42 10c-6-4-12-4-18 0v28c6-4 12-4 18 0V10Z" fill="#537E70"/>
+          </svg>
+          <span>مكتبة الرواق</span>
+        </div>
+        <p>مساحتك للقراءة والاقتناء منذ 1998، بست فروع داخل الجمهورية وخدمة توصيل تصل لكل مكان.</p>
+        <div class="social-row">
+          <a href="#" aria-label="فيسبوك"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13 22v-8h3l1-4h-4V7c0-1 .5-2 2-2h2V1.5S15.5 1 14 1c-3 0-5 2-5 5v3H6v4h3v8h4z"/></svg></a>
+          <a href="#" aria-label="انستجرام"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="2" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1"/></svg></a>
+          <a href="#" aria-label="إكس"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3l7.5 9.5L3.5 21h2.7l6-6.7 5 6.7H21l-8-10 7-8h-2.7l-5.5 6.1L7 3H3z"/></svg></a>
+          <a href="#" aria-label="واتساب"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 12a8 8 0 01-11.7 7.1L4 20l1-4.2A8 8 0 1120 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 9c0 3.5 2.5 6 6 6l.7-1.6-2-.9-.7.8A5 5 0 019.7 9.9l.8-.7L9.6 8 9 9z"/></svg></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>روابط سريعة</h4>
+        <ul>
+          <li><a href="#about">من نحن</a></li>
+          <li><a href="#shelf">الأقسام</a></li>
+          <li><a href="#services">خدماتنا</a></li>
+          <li><a href="#testimonials">آراء القراء</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>الفروع</h4>
+        <ul>
+          <li><a href="#">القاهرة - وسط البلد</a></li>
+          <li><a href="#">الجيزة - الدقي</a></li>
+          <li><a href="#">الإسكندرية - سيدي جابر</a></li>
+          <li><a href="#">المنصورة</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>ابقَ على اطلاع</h4>
+        <p>اشترك ليصلك عناوين الوصول الجديدة وأخبار نادي القراءة كل شهر.</p>
+        <div class="newsletter">
+          <input type="email" placeholder="بريدك الإلكتروني">
+          <button>اشترك</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 مكتبة الرواق. جميع الحقوق محفوظة.</span>
+      <span>صُمم بشغف لكل قارئ</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // mobile menu
+  const burger = document.getElementById('burgerBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const mobileClose = document.getElementById('mobileClose');
+  burger.addEventListener('click', ()=> mobileMenu.classList.add('open'));
+  mobileClose.addEventListener('click', ()=> mobileMenu.classList.remove('open'));
+  mobileMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click', ()=> mobileMenu.classList.remove('open')));
+
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:0.15});
+  revealEls.forEach(el=> io.observe(el));
+
+  // ribbon scroll progress
+  const fill = document.getElementById('ribbonFill');
+  const tab = document.getElementById('ribbonTab');
+  window.addEventListener('scroll', ()=>{
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = h > 0 ? (window.scrollY / h) * 100 : 0;
+    fill.style.height = pct + '%';
+    tab.style.top = pct + '%';
+  });
+
+  // contact form fake submit
+  const form = document.getElementById('contactForm');
+  const successMsg = document.getElementById('successMsg');
+  form.addEventListener('submit', (e)=>{
+    e.preventDefault();
+    successMsg.classList.add('show');
+    form.reset();
+    setTimeout(()=> successMsg.classList.remove('show'), 5000);
+  });
+</script>
+</body>
+</html>
